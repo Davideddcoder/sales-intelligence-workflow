@@ -48,6 +48,7 @@ Note: Screenshots were generated using synthetic demo data. The application arch
 
 # Architecture
 
+```
 Historical Sales Data
         │
         ▼
@@ -72,6 +73,7 @@ Discovery Preparation
         ▼
 Salesperson
 validates → contacts → qualifies
+```
 
 ---
 
