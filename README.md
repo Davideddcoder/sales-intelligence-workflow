@@ -1,5 +1,7 @@
 # Sales Intelligence & Account Prioritization System
 
+Decision-support system for B2B sales teams that combines historical sales patterns and market signals to improve account prioritization and discovery preparation.
+
 A portfolio project demonstrating how data-driven analysis — supported by AI —
 can help B2B sales teams prioritize the right accounts and prepare better for
 customer conversations.
@@ -38,17 +40,31 @@ generic.
 
 ## Architecture
 
-```
-        Win/Loss Pattern Analysis  (builds the Ideal Customer Profile)
-                          |
-                          v
-   Market Signal Analysis  -->  Opportunity Scoring & Prioritization
-                          |
-                          v
-                Prioritized Target Accounts
-                          |
-                          v
-     Human Sales Process: Research -> Outreach -> Discovery -> Qualification
+```text
+Historical Sales Data
+        │
+        ▼
+Historical Intelligence
+(win/loss analysis)
+        │
+        ▼
+Ideal Customer Profile (ICP)
+        │
+        ▼
+Market Signals
+(hiring, expansion, technology changes)
+        │
+        ▼
+Account Prioritization
+(score + reasoning)
+        │
+        ▼
+Discovery Preparation
+(account brief + questions)
+        │
+        ▼
+Salesperson
+validates → contacts → qualifies
 ```
 
 **Win/Loss Pattern Analysis** (`agents/historical_intelligence.py`)
