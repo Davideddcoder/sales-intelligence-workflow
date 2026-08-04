@@ -48,7 +48,9 @@ Note: Screenshots were generated using synthetic demo data. The application arch
 
 # Architecture
 
-```
+## Architecture
+
+```text
 Historical Sales Data
         │
         ▼
