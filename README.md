@@ -149,18 +149,14 @@ that only ever says "this looks promising" isn't trustworthy. Being willing
 to recommend deprioritizing a weak-fit account is what makes the other two
 recommendations credible.
 
-## Workflow walkthrough
+## Workflow
 
-1. **Upload historical data** (or use the sample dataset) → the system
-   computes win/loss statistics and builds an ICP.
-2. **Pick a demo scenario or enter a target company** with market signals
-   you've gathered → the system structures the signals and scores the
-   opportunity against the ICP, with a recommended next action.
-3. **Generate the Account Brief** → a discovery-call research document for
-   the salesperson, with every question tied to a real signal — never an
-   outreach message.
-4. **Save and export** the account as Markdown or PDF, and review all
-   prioritized accounts — including deprioritized ones — in one table.
+1. Analyze historical won/lost opportunities.
+2. Build an evidence-based Ideal Customer Profile (ICP).
+3. Evaluate a target company using market signals.
+4. Prioritize the opportunity with transparent reasoning.
+5. Generate an account brief for the salesperson.
+6. Human validates, contacts and qualifies.
 
 ## Business value
 
@@ -197,3 +193,35 @@ recommendations credible.
   support, and every brief ends by handing the account back to a human.
 - It is not a "sales agent" and does not automate SDR work — it improves the
   research and prioritization that happens before a human picks up the phone.
+
+## Why I Built This
+
+My interest in this project comes from a data-driven approach to decision making.
+
+While studying financial markets, I learned that improving a strategy requires understanding historical outcomes, market context and recurring patterns rather than relying only on intuition.
+
+I wanted to explore how the same mindset could be applied to B2B sales: using historical evidence to improve account prioritization while keeping customer conversations fundamentally human.
+
+## Screenshots
+
+### Historical Win/Loss Analysis
+
+![Historical Analysis](docs/images/historical-analysis.png)
+
+Historical sales data is analyzed to identify recurring patterns behind successful opportunities.
+
+---
+
+### Opportunity Prioritization
+
+![Account Scoring](docs/images/account-scoring.png)
+
+Target companies are prioritized using historical fit and current business signals.
+
+---
+
+### Discovery Preparation
+
+![Discovery Prep](docs/images/discovery-prep.png)
+
+The system prepares account context and discovery questions while keeping customer conversations fully human-driven.
