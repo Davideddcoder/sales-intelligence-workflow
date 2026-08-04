@@ -22,7 +22,7 @@ The salesperson always owns validation, outreach, discovery and qualification.
 
 ### Historical Win/Loss Analysis
 
-![Historical Analysis](historical-analysis.png)
+![Historical Analysis](docs/images/historical-analysis.png)
 
 Historical sales data is analyzed to identify recurring patterns behind successful opportunities.
 
@@ -30,7 +30,7 @@ Historical sales data is analyzed to identify recurring patterns behind successf
 
 ### Opportunity Prioritization
 
-![Account Scoring](account-scoring.png)
+![Account Scoring](docs/images/account-scoring.png)
 
 Target companies are prioritized using historical fit and current business signals.
 
@@ -38,7 +38,7 @@ Target companies are prioritized using historical fit and current business signa
 
 ### Discovery Preparation
 
-![Discovery Prep](discovery-prep.png)
+![Discovery Prep](docs/images/discovery-prep.png)
 
 The system prepares account context and discovery questions while keeping customer conversations fully human-driven.
 
