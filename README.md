@@ -43,6 +43,7 @@ Target companies are prioritized using historical fit and current business signa
 The system prepares account context and discovery questions while keeping customer conversations fully human-driven.
 
 Note: Screenshots were generated using synthetic demo data. The application architecture is designed to work with real historical sales data and LLM-supported analysis.
+The demo mode allows the workflow to be evaluated without external API dependencies.
 
 ---
 
@@ -208,7 +209,7 @@ The goal is to help the salesperson enter conversations with better preparation,
 | Backend | Python |
 | Interface | Streamlit |
 | Data Processing | Pandas |
-| AI Support | Anthropic API (Claude) |
+| AI Layer | Anthropic Claude API (optional) |
 | Storage | SQLite |
 | Export | Markdown + PDF |
 
