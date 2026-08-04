@@ -1,46 +1,42 @@
-# Sales Intelligence & Account Prioritization System
+1) Sales Intelligence & Account Prioritization System
 
-Decision-support system for B2B sales teams that combines historical sales patterns and market signals to improve account prioritization and discovery preparation.
+Decision-support system for B2B sales teams that combines historical sales patterns, market signals and AI-assisted analysis to improve account prioritization and discovery preparation.
 
-A portfolio project demonstrating how data-driven analysis — supported by AI —
-can help B2B sales teams prioritize the right accounts and prepare better for
-customer conversations.
+**Core idea**
 
-**AI supports sales professionals by improving opportunity prioritization and
-customer preparation.** AI is the supporting technology here, not the product.
-The product is a sharper account list and a better-prepared discovery call.
+Good sales decisions should not rely only on intuition.
 
-> **This is not an automated sales agent and it does not replace SDR or AE
-> work.** It analyzes historical deal patterns and market signals so a human
-> salesperson can decide where to spend their time and how to open a
-> conversation — the human always owns validation, outreach, discovery and
-> qualification.
+This project analyzes historical win/loss patterns together with current market signals to help sales professionals decide:
 
-*"I use data and AI to help sales teams identify better opportunities and
-have more informed customer conversations."*
+- Which accounts deserve attention.
+- Why they deserve attention.
+- How to prepare a better discovery conversation.
 
-## Problem
+The salesperson always owns validation, outreach, discovery and qualification.
 
-Sales teams spend significant time deciding which companies are worth
-pursuing, without always having structured intelligence about who converts,
-why, and whether the timing is right. Prioritization often relies on gut feel
-rather than a defensible read of historical performance combined with
-current market signals — and account research quality varies a lot depending
-on how much time a given rep had that week.
+2) Screenshots
 
-## Solution
+### Historical Win/Loss Analysis
 
-This system combines two intelligence sources — **historical deal patterns**
-and **market signals about a target company** — into a single, transparent
-opportunity score, a clear recommended next action, and a discovery-call
-brief a salesperson can act on immediately. Every score comes with
-plain-language reasoning and every discovery question is tied to a specific
-signal about the company — nothing here is a black box, and nothing here is
-generic.
+![Historical Analysis](docs/images/historical-analysis.png)
 
-## Architecture
+Historical sales data is analyzed to identify recurring patterns behind successful opportunities.
 
-```text
+### Opportunity Prioritization
+
+![Account Scoring](docs/images/account-scoring.png)
+
+Target companies are prioritized using historical fit and current business signals.
+
+### Discovery Preparation
+
+![Discovery Prep](docs/images/discovery-prep.png)
+
+The system prepares account context and discovery questions while keeping customer conversations fully human-driven.
+
+3) Architecture
+
+```
 Historical Sales Data
         │
         ▼
@@ -67,89 +63,26 @@ Salesperson
 validates → contacts → qualifies
 ```
 
-**Win/Loss Pattern Analysis** (`agents/historical_intelligence.py`)
-Takes a CSV of historical deals (industry, size, outcome, pain points, deal
-value, sales cycle, etc.). Computes real statistics with pandas — win rate,
-top industries/sizes/pain points for won vs. lost deals — then uses AI to turn
-those statistics into a readable **Ideal Customer Profile (ICP)**: best-fit
-industries, company size, winning characteristics, common pain points,
-successful opportunity patterns, and the patterns that tend to correlate with
-lost deals. AI only interprets numbers that were actually computed from the
-data; it never invents statistics.
+4) Problem
 
-**Market Signal Analysis** (`agents/market_intelligence.py`)
-Takes a target company plus raw signal notes supplied by the salesperson
-(news, hiring activity, funding announcements, tech investments, new
-locations — pasted in manually in this MVP). Structures those signals into a
-"why now" read on market timing, and is explicit when the signals provided
-are thin rather than fabricating detail.
+Sales teams spend significant time deciding which companies are worth
+pursuing, without always having structured intelligence about who converts,
+why, and whether the timing is right. Prioritization often relies on gut feel
+rather than a defensible read of historical performance combined with
+current market signals — and account research quality varies a lot depending
+on how much time a given rep had that week.
 
-**Opportunity Scoring & Prioritization** (`agents/opportunity_discovery.py`)
-Combines the ICP with the market signals for one target company and produces
-a 0–100 historical-fit score, a 0–100 market-timing score, an overall score,
-plain-language reasoning behind each number, and a **Recommended Next
-Action** — Prioritize discovery call / Research further before contacting /
-Deprioritize. The action comes from fixed, auditable score thresholds, not a
-separate AI judgment call, so a sales manager can see exactly why an account
-landed where it did. Critically, the system is willing to recommend
-**Deprioritize** — a working prioritization tool has to be able to say "no"
-to a weak-fit account, not rank every account as promising.
+5) Solution
 
-**Discovery Call Prep — Human Sales Handoff** (`agents/account_brief.py`)
-Generates an **Account Brief** — company overview, relevant signals,
-potential challenges, discovery hypotheses (explicitly framed as hypotheses,
-not facts), and open discovery questions. Every discovery question is
-required to reference a specific signal found for that company — e.g. *"With
-a fourth plant opening, how are you keeping production data in sync across
-sites?"* — instead of a generic question that could apply to any company. The
-system never drafts an outreach message and never contacts anyone; the brief
-exists to make the human salesperson's first conversation better prepared,
-and it ends by handing responsibility for validation, contact, and
-qualification back to that salesperson.
+This system combines two intelligence sources — **historical deal patterns**
+and **market signals about a target company** — into a single, transparent
+opportunity score, a clear recommended next action, and a discovery-call
+brief a salesperson can act on immediately. Every score comes with
+plain-language reasoning and every discovery question is tied to a specific
+signal about the company — nothing here is a black box, and nothing here is
+generic.
 
-## Tech stack
-
-| Layer | Choice |
-|---|---|
-| Backend | Python |
-| Interface | Streamlit |
-| AI (supporting technology) | Anthropic API (Claude) |
-| Storage | SQLite (`data/sales_intelligence.db`) |
-| Export | Markdown + PDF (ReportLab) |
-
-The storage layer (`db.py`) is a thin, dependency-free SQLite wrapper by
-design — swapping it for a real CRM or data warehouse connection later means
-changing one file, not the core logic.
-
-## Running it
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-Add your Anthropic API key in the sidebar (or set the `ANTHROPIC_API_KEY`
-environment variable before launching). A sample historical dataset is
-included at `sample_data/sample_sales_data.csv` — click "Use sample dataset"
-in the app to build an ICP without preparing your own CSV.
-
-## Demo scenarios
-
-The **Account Scoring & Prioritization** tab includes three one-click demo
-scenarios, deliberately spanning all three outcomes:
-
-| Scenario | Profile | Expected outcome |
-|---|---|---|
-| 🟢 High priority | Expanding manufacturer, new plant, growing IT hiring | Strong historical fit + strong timing → **Prioritize discovery call** |
-| 🟡 Medium priority | Fast-growing logistics company, recent funding, new VP Ops | Moderate fit, strong timing → **Research further before contacting** |
-| 🔴 Low priority | Stable retail chain, no growth signals, cost-cutting focus | Weak fit + weak timing → **Deprioritize** |
-
-The low-priority scenario is included on purpose: a prioritization system
-that only ever says "this looks promising" isn't trustworthy. Being willing
-to recommend deprioritizing a weak-fit account is what makes the other two
-recommendations credible.
-
-## Workflow
+6) Workflow
 
 1. Analyze historical won/lost opportunities.
 2. Build an evidence-based Ideal Customer Profile (ICP).
@@ -158,7 +91,67 @@ recommendations credible.
 5. Generate an account brief for the salesperson.
 6. Human validates, contacts and qualifies.
 
-## Business value
+7) System Components
+
+### Historical Intelligence — Learning From Successful Deals
+
+The system analyzes historical won and lost opportunities to identify patterns behind successful sales outcomes.
+
+It evaluates:
+- industries and company profiles with higher conversion rates;
+- recurring customer challenges;
+- characteristics shared by successful opportunities;
+- patterns associated with lost deals.
+
+The goal is to transform historical sales data into an evidence-based Ideal Customer Profile (ICP), helping sales teams understand which accounts are more likely to be relevant.
+
+AI is used to structure and explain insights, while the underlying statistics are calculated directly from the data.
+
+### Market Intelligence — Understanding Business Timing
+
+Account relevance depends not only on company fit, but also on timing.
+
+The system analyzes business signals such as:
+- company expansion;
+- new locations;
+- technology investments;
+- IT hiring activity;
+- organizational changes.
+
+These signals help identify whether there may be a relevant business context for a conversation.
+
+The objective is not to predict customer decisions, but to help sales professionals focus their research on accounts where timing and business needs appear aligned.
+
+### Opportunity Prioritization — Focusing Sales Effort
+
+The system combines historical patterns and current market signals to evaluate target accounts.
+
+For each company, it provides:
+- historical fit score;
+- market timing score;
+- overall opportunity score;
+- transparent reasoning;
+- recommended next action.
+
+The output helps sales professionals decide where to invest research and conversation time:
+- prioritize discovery call;
+- research further before contacting;
+- deprioritize.
+
+The system supports sales judgment rather than replacing it.
+
+### Discovery Preparation — Improving Customer Conversations
+
+After prioritization, the system generates an account brief to help prepare a discovery conversation.
+
+The brief includes:
+- company context;
+- relevant business signals;
+- potential challenges;
+- discovery hypotheses;
+- questions connected to specific signals.
+
+8) Business value
 
 - Turns scattered historical deal data into a defensible, auditable ICP
   instead of tribal knowledge.
@@ -173,7 +166,7 @@ recommendations credible.
   reasoning, and recommended action, so managers can review prioritization
   logic later.
 
-## Future improvements
+9) Future improvements
 
 - **CRM integration** — pull historical deal data directly from Salesforce/
   HubSpot instead of CSV upload.
@@ -184,44 +177,22 @@ recommendations credible.
 - **Feedback loop from closed deals** — feed actual won/lost outcomes for
   scored accounts back into the ICP so it keeps improving over time.
 
-## What this project deliberately does NOT do
+10) What this project deliberately does NOT do
 
 - It does not send emails, LinkedIn messages, or any outreach.
 - It does not scrape the web automatically — market signals are supplied by
   the user (a placeholder for a future live data integration).
 - It does not make autonomous go/no-go decisions — every score is decision
   support, and every brief ends by handing the account back to a human.
-- It is not a "sales agent" and does not automate SDR work — it improves the
+- It is not an autonomous sales agent and does not automate SDR work — it improves the
   research and prioritization that happens before a human picks up the phone.
 
-## Why I Built This
+11) Why I Built This
 
 My interest in this project comes from a data-driven approach to decision making.
 
 While studying financial markets, I learned that improving a strategy requires understanding historical outcomes, market context and recurring patterns rather than relying only on intuition.
 
-I wanted to explore how the same mindset could be applied to B2B sales: using historical evidence to improve account prioritization while keeping customer conversations fundamentally human.
+I wanted to explore how the same mindset could be applied to B2B sales: using historical evidence to improve account prioritization while keeping customer conversations fundamentally human. 
 
-## Screenshots
-
-### Historical Win/Loss Analysis
-
-![Historical Analysis](docs/images/historical-analysis.png)
-
-Historical sales data is analyzed to identify recurring patterns behind successful opportunities.
-
----
-
-### Opportunity Prioritization
-
-![Account Scoring](docs/images/account-scoring.png)
-
-Target companies are prioritized using historical fit and current business signals.
-
----
-
-### Discovery Preparation
-
-![Discovery Prep](docs/images/discovery-prep.png)
-
-The system prepares account context and discovery questions while keeping customer conversations fully human-driven.
+The goal was not to automate sales decisions, but to improve the quality of human decisions.
