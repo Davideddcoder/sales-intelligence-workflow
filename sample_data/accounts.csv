@@ -1,0 +1,4 @@
+company,industry,employees,country,field_activity,content_gap,collection_pain,marketing_owner,approval_need,brand_voice_need,trigger,signal_date,source
+Alpine Installation DEMO,installation,60,CH,yes,yes,yes,yes,yes,yes,Completata installazione dimostrativa,2026-10-01,Scenario sintetico
+Studio Tecnico DEMO,engineering,20,CH,yes,unknown,unknown,yes,yes,yes,,,
+Software Studio DEMO,software,8,IT,no,no,no,yes,no,yes,,2026-09-01,Scenario sintetico

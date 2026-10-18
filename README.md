@@ -1,326 +1,45 @@
-# Sales Intelligence & Account Prioritization System
+# Voxflow Sales Intelligence — CSV edition
 
-Decision-support system for B2B sales teams that combines historical sales patterns, market signals and AI-assisted analysis to improve account prioritization and discovery preparation.
+Adattamento del Sales Intelligence & Account Prioritization System per Voxflow.ch.
+Importa account CSV, applica regole locali spiegabili ed esporta priorità e brief discovery. Nessuna API, LLM, scraping o chiave. Internet serve solo per installare Streamlit, non per analizzare i CSV.
 
----
+## Avvio
 
-## Core Idea
-
-Good sales decisions should not rely only on intuition.
-
-This project analyzes historical win/loss patterns together with current market signals to help sales professionals decide:
-
-- Which accounts deserve attention.
-- Why they deserve attention.
-- How to prepare better discovery conversations.
-
-The salesperson always owns validation, outreach, discovery and qualification.
-
----
-
-## Screenshots
-
-### Historical Win/Loss Analysis
-
-![Historical Analysis](docs/images/historical-analysis.png)
-
-Historical sales data is analyzed to identify recurring patterns behind successful opportunities.
-
----
-
-### Opportunity Prioritization
-
-![Account Scoring](docs/images/account-scoring.png)
-
-Target companies are prioritized using historical fit and current business signals.
-
----
-
-### Discovery Preparation
-
-![Discovery Prep](docs/images/discovery-prep.png)
-
-The system prepares account context and discovery questions while keeping customer conversations fully human-driven.
-
-Note: Screenshots were generated using synthetic demo data. The application architecture is designed to work with real historical sales data and LLM-supported analysis.
-The demo mode allows the workflow to be evaluated without external API dependencies.
-
----
-
-# Architecture
-
-## Architecture
-
-```text
-Historical Sales Data
-        │
-        ▼
-Historical Intelligence
-(win/loss analysis)
-        │
-        ▼
-Ideal Customer Profile (ICP)
-        │
-        ▼
-Market Signals
-(hiring, expansion, technology changes)
-        │
-        ▼
-Account Prioritization
-(score + reasoning)
-        │
-        ▼
-Discovery Preparation
-(account brief + questions)
-        │
-        ▼
-Salesperson
-validates → contacts → qualifies
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
----
+## ICP e posizionamento
 
-# Problem
+Dal one pager fornito: costruzioni, ingegneria, installatori, manifattura e servizi industriali B2B. Il bisogno da verificare è il divario fra storie prodotte sul campo e comunicazione pubblicata. Il settore da solo non basta. Dimensioni e geografie non limitano il punteggio: il documento non stabilisce soglie validate.
 
-Sales teams spend significant time deciding which companies are worth pursuing.
+Voxflow raccoglie materiale tramite WhatsApp, usa AI Twin per l’identità comunicativa, mantiene approvazione umana e distribuisce sui canali. Radar aggiunge opportunità da temi esterni. Questo strumento prepara la vendita di Voxflow; non implementa i suoi motori AI o social.
 
-Without structured intelligence, prioritization can rely too much on intuition instead of combining:
+## Importazione
 
-- historical sales outcomes;
-- customer patterns;
-- current business signals.
+Scarica i template nell’app. Un account per riga, company univoca. Schema di esempio: `sample_data/accounts.csv` (tutti dati sintetici). Indicatori yes/no/unknown; blank equivale a sconosciuto. employees intero positivo facoltativo; date ISO non future. Fonte: riferimento verificabile alle informazioni della riga. File UTF-8 con separatore virgola, punto e virgola o tab. Intestazioni obbligatorie ma celle facoltative salvo company. Gli errori bloccano l’intero import senza elaborazione parziale.
 
-Account research quality can also vary depending on available time and workload.
+## Regole v1
 
----
+Fit 0–100: field_activity 30, content_gap 20, collection_pain 20, marketing_owner 10, approval_need 5, brand_voice_need 5, settore operativo elencato in engine.py 10. Solo yes assegna punti; unknown non significa no, riduce la completezza. Per settori non riconosciuti nessun bonus; normalizzare la categoria prima di importare.
 
-# Solution
+Timing 100 solo con trigger, source e data negli ultimi 90 giorni inclusi; altrimenti 0. Non si interpreta semanticamente il trigger: inserire solo eventi commercialmente pertinenti e validarli. Overall arrotondato = 85% fit + 15% timing. È un indice di priorità, non una probabilità di chiusura.
 
-This system combines two decision inputs:
+Priorità discovery richiede score ≥75, field_activity/content_gap/collection_pain=yes, source presente e almeno 80% dei sei indicatori noti. Approfondire se ≥45 o evidenze insufficienti. Altrimenti deprioritizzare. Le evidenze sono dichiarazioni del CSV, non verifiche autonome. Una fonte presente non ne certifica l’attendibilità.
 
-- Historical deal patterns.
-- Current market signals about target companies.
+Storico CSV separato: company,industry,outcome (won/lost), una riga per deal. Statistiche descrittive per settore con numerosità e win rate. Non altera lo scoring: distingue ipotesi del one pager e risultati osservati senza inventare correlazioni.
 
-It provides:
+## Output e dati
 
-- evidence-based Ideal Customer Profile (ICP);
-- transparent opportunity scoring;
-- recommended next actions;
-- structured discovery preparation.
+Tabella ordinata, dettaglio contributi, export CSV e brief Markdown con ipotesi e domande collegate agli indicatori importati. Le domande sui dati sconosciuti sono esplicitamente da validare. Nessun outreach automatico. Tutto resta in memoria nel processo Streamlit locale; nessun database o trasmissione esterna. Esportare prima di chiudere.
 
-The system supports sales judgment rather than replacing it.
+La versione CSV sostituisce le precedenti dipendenze Anthropic, agenti LLM e database. I PDF e le schermate della precedente versione non fanno parte di questa edizione.
 
----
+## Verifica
 
-# Workflow
-
-The process follows a simple decision-support workflow:
-
-1. Analyze historical won/lost opportunities.
-2. Identify patterns behind successful accounts.
-3. Evaluate target companies using market signals.
-4. Prioritize opportunities based on fit and timing.
-5. Prepare discovery conversations.
-6. Human salesperson validates, contacts and qualifies.
-
----
-
-# System Components
-
-## Historical Intelligence — Learning From Successful Deals
-
-The system analyzes historical won and lost opportunities to identify patterns behind successful sales outcomes.
-
-It evaluates:
-
-- industries and company profiles with higher conversion rates;
-- recurring customer challenges;
-- characteristics shared by successful opportunities;
-- patterns associated with lost deals.
-
-The goal is to transform historical sales data into an evidence-based Ideal Customer Profile (ICP), helping sales teams understand which accounts are more likely to be relevant.
-
-AI is used to structure and explain insights, while the underlying statistics are calculated directly from the data.
-
----
-
-## Market Intelligence — Understanding Business Timing
-
-Account relevance depends not only on company fit, but also on timing.
-
-The system analyzes business signals such as:
-
-- company expansion;
-- new locations;
-- technology investments;
-- IT hiring activity;
-- organizational changes.
-
-These signals help identify whether there may be a relevant business context for a conversation.
-
-The objective is not to predict customer decisions, but to help sales professionals focus their research on accounts where timing and business needs appear aligned.
-
----
-
-## Opportunity Prioritization — Focusing Sales Effort
-
-The system combines historical patterns and current market signals to evaluate target accounts.
-
-For each company, it provides:
-
-- historical fit score;
-- market timing score;
-- overall opportunity score;
-- transparent reasoning;
-- recommended next action.
-
-The output helps sales professionals decide where to invest research and conversation time:
-
-- prioritize discovery call;
-- research further before contacting;
-- deprioritize.
-
-The system supports sales judgment rather than replacing it.
-
----
-
-## Discovery Preparation — Improving Customer Conversations
-
-After prioritization, the system generates an account brief to help prepare a discovery conversation.
-
-The brief includes:
-
-- company context;
-- relevant business signals;
-- potential challenges;
-- discovery hypotheses;
-- questions connected to specific signals.
-
-The goal is not to automate outreach or replace the salesperson.
-
-The goal is to help the salesperson enter conversations with better preparation, stronger hypotheses and a deeper understanding of the customer's situation.
-
----
-
-# Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Backend | Python |
-| Interface | Streamlit |
-| Data Processing | Pandas |
-| AI Layer | Anthropic Claude API (optional) |
-| Storage | SQLite |
-| Export | Markdown + PDF |
-
-The system keeps data processing and scoring logic transparent, while AI is used to structure and explain insights.
-
----
-
-# Demo Scenarios
-
-The application includes three scenarios showing different prioritization outcomes.
-
----
-
-### High Priority
-
-Expanding manufacturer with:
-
-- new plant opening;
-- IT hiring activity;
-- increasing operational complexity.
-
-Expected outcome:
-
-**Prioritize discovery call**
-
----
-
-### Medium Priority
-
-Growing logistics company with:
-
-- recent funding;
-- operational expansion;
-- new leadership.
-
-Expected outcome:
-
-**Research further before contacting**
-
----
-
-### Low Priority
-
-Stable retail company with:
-
-- limited growth signals;
-- no major changes;
-- cost-control focus.
-
-Expected outcome:
-
-**Deprioritize**
-
-A strong prioritization system should not only identify opportunities, but also recognize when sales effort should be allocated elsewhere.
-
----
-
-# Business Value
-
-The system helps sales teams:
-
-- transform historical sales data into an evidence-based ICP;
-- prioritize accounts using transparent reasoning;
-- reduce repetitive account research;
-- prepare better discovery conversations;
-- avoid spending time on weak-fit opportunities.
-
----
-
-# Future Improvements
-
-Possible future extensions include:
-
-- CRM integration with Salesforce or HubSpot;
-- real-time company intelligence signals;
-- automated data enrichment;
-- machine learning scoring models;
-- feedback loops from closed opportunities.
-
----
-
-# What This Project Does Not Do
-
-This is not an autonomous sales agent.
-
-The system does not:
-
-- send emails;
-- contact prospects;
-- replace SDR or AE activities;
-- make independent sales decisions.
-
-The salesperson remains responsible for:
-
-Validation → Outreach → Discovery → Qualification
-
----
-
-# Why I Built This
-
-My background in financial markets developed a data-driven approach to decision making.
-
-Improving a strategy requires analyzing:
-
-- historical outcomes;
-- market context;
-- recurring patterns;
-- the environment in which decisions were made.
-
-I wanted to explore how the same mindset could be applied to B2B sales:
-
-using historical evidence and current signals to improve account prioritization while keeping customer conversations fundamentally human.
-
-The goal was not to automate sales decisions, but to improve the quality of human decisions.
+```sh
+python3 -m unittest discover -s tests -v
+```
